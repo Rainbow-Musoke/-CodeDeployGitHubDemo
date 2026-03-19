@@ -1,0 +1,92 @@
+{
+  "name": "Live Market Price Update — Zero-Wait BoQ Revision",
+  "description": "Blueprint §5: Zero-Wait Revisions — material price changes propagate to all active BoQs instantly.",
+  "nodes": [
+    {
+      "id": "price-schedule-trigger",
+      "name": "Daily Market Price Fetch (07:00 EAT)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [240, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1-5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fetch-rebar-price",
+      "name": "Fetch Current Rebar Price (Kampala Market)",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [460, 200],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.PRICE_API_URL }}/materials/rebar",
+        "queryParameters": {
+          "parameters": [
+            { "name": "market", "value": "kampala" },
+            { "name": "currency", "value": "UGX" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fetch-cement-price",
+      "name": "Fetch Current Cement Price",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [460, 400],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.PRICE_API_URL }}/materials/cement",
+        "queryParameters": {
+          "parameters": [
+            { "name": "market", "value": "kampala" },
+            { "name": "currency", "value": "UGX" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "update-active-boqs",
+      "name": "Apply Price Updates to All Active BoQs",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [700, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ORCHESTRATOR_API_URL }}/api/boq/bulk-price-update",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "rebar_y16_tonne", "value": "={{ $node['fetch-rebar-price'].json.price_ugx }}" },
+            { "name": "cement_50kg_bag", "value": "={{ $node['fetch-cement-price'].json.price_ugx }}" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notify-qs-agents",
+      "name": "Notify QS — BoQ Updated",
+      "type": "n8n-nodes-base.telegram",
+      "position": [920, 300],
+      "parameters": {
+        "chatId": "={{ $env.QS_TELEGRAM_CHAT_ID }}",
+        "text": "📊 *Daily Price Update Applied*\n\nRebar Y16: UGX {{ $node['fetch-rebar-price'].json.price_ugx }}/t\nCement (50kg): UGX {{ $node['fetch-cement-price'].json.price_ugx }}/bag\n\n{{ $json.updated_count }} active BoQs revised.\n_Zero-Wait Revision complete._"
+      }
+    }
+  ],
+  "connections": {
+    "price-schedule-trigger": {
+      "main": [
+        [ { "node": "fetch-rebar-price", "type": "main", "index": 0 } ],
+        [ { "node": "fetch-cement-price", "type": "main", "index": 0 } ]
+      ]
+    },
+    "fetch-rebar-price": { "main": [[ { "node": "update-active-boqs", "type": "main", "index": 0 } ]] },
+    "fetch-cement-price": { "main": [[ { "node": "update-active-boqs", "type": "main", "index": 0 } ]] },
+    "update-active-boqs": { "main": [[ { "node": "notify-qs-agents", "type": "main", "index": 0 } ]] }
+  }
+}

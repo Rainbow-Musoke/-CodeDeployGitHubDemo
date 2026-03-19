@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  # -----------------------------------------------------------------------
+  # 1. ORCHESTRATOR API — the central BIM Data Lake backend
+  # -----------------------------------------------------------------------
+  orchestrator-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orchestrator-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5678
+      - PROJECT_LOCATION=Kampala
+    restart: unless-stopped
+    networks:
+      - orchestrator-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # -----------------------------------------------------------------------
+  # 2. n8n AUTOMATION ENGINE — the flywheel nervous system
+  # -----------------------------------------------------------------------
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-orchestrator
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=orchestrator2025
+      - ORCHESTRATOR_API_URL=http://orchestrator-api:8000
+      - WEBHOOK_URL=http://localhost:5678
+      # Configure these with real credentials:
+      - FOREMAN_TELEGRAM_CHAT_ID=${FOREMAN_TELEGRAM_CHAT_ID:-}
+      - QS_TELEGRAM_CHAT_ID=${QS_TELEGRAM_CHAT_ID:-}
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:-}
+      - PRICE_API_URL=${PRICE_API_URL:-http://orchestrator-api:8000/api}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/home/node/.n8n/import-workflows
+    depends_on:
+      - orchestrator-api
+    restart: unless-stopped
+    networks:
+      - orchestrator-net
+
+  # -----------------------------------------------------------------------
+  # 3. OWNER INSIGHT DASHBOARD — simple static frontend
+  # -----------------------------------------------------------------------
+  dashboard:
+    image: nginx:alpine
+    container_name: orchestrator-dashboard
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - orchestrator-api
+    restart: unless-stopped
+    networks:
+      - orchestrator-net
+
+networks:
+  orchestrator-net:
+    driver: bridge
+
+volumes:
+  n8n_data:

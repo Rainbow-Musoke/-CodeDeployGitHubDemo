@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Omni-Construction Orchestrator — Owner Dashboard</title>
+  <style>
+    :root {
+      --primary: #1a3c5e;
+      --accent:  #e67e22;
+      --green:   #27ae60;
+      --red:     #e74c3c;
+      --bg:      #f4f6f9;
+      --card:    #ffffff;
+      --text:    #2c3e50;
+      --muted:   #7f8c8d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 1.4rem; }
+    header .badge {
+      background: var(--accent);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .kpi-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      border-left: 4px solid var(--primary);
+    }
+    .kpi-card.green { border-left-color: var(--green); }
+    .kpi-card.orange { border-left-color: var(--accent); }
+    .kpi-card.red { border-left-color: var(--red); }
+    .kpi-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .kpi-card .value { font-size: 2rem; font-weight: 700; }
+    .kpi-card .sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+    @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+
+    /* Phase Timeline */
+    .phase-list { list-style: none; }
+    .phase-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .phase-list li:last-child { border-bottom: none; }
+    .dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot.done { background: var(--green); }
+    .dot.active { background: var(--accent); }
+    .dot.pending { background: #ddd; }
+    .phase-name { flex: 1; font-size: 0.9rem; }
+    .phase-status { font-size: 0.75rem; color: var(--muted); }
+
+    /* Soil Classification badge */
+    .soil-badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+    .soil-badge.critical { background: #fde8e8; color: var(--red); }
+    .soil-badge.high { background: #fef3cd; color: #856404; }
+    .soil-badge.medium { background: #d1ecf1; color: #0c5460; }
+    .soil-badge.low { background: #d4edda; color: #155724; }
+
+    /* BoQ breakdown bar */
+    .boq-bar-wrap { margin: 0.5rem 0; }
+    .boq-bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 2px; }
+    .boq-bar-track { background: #e9ecef; border-radius: 4px; height: 8px; }
+    .boq-bar-fill { background: var(--primary); border-radius: 4px; height: 8px; transition: width 0.5s; }
+
+    /* Compliance table */
+    .compliance-list { list-style: none; }
+    .compliance-list li {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0; font-size: 0.85rem;
+    }
+    .compliance-list li:last-child { border-bottom: none; }
+    .ci { font-size: 1rem; }
+
+    /* Time saving meter */
+    .meter-track { background: #e9ecef; border-radius: 20px; height: 20px; position: relative; margin-top: 0.5rem; }
+    .meter-fill {
+      background: linear-gradient(90deg, var(--primary), var(--green));
+      border-radius: 20px; height: 20px;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding-right: 8px; font-size: 0.75rem; color: white; font-weight: 700;
+      transition: width 1s ease;
+    }
+
+    .api-demo { margin-top: 2rem; }
+    .api-demo textarea {
+      width: 100%; height: 120px; font-family: monospace; font-size: 0.8rem;
+      border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem;
+      resize: vertical;
+    }
+    .api-demo button {
+      margin-top: 0.5rem;
+      background: var(--primary); color: white;
+      border: none; border-radius: 8px; padding: 0.5rem 1.25rem;
+      cursor: pointer; font-size: 0.9rem;
+    }
+    .api-demo button:hover { background: #2980b9; }
+    #api-result {
+      margin-top: 0.5rem; background: #1e1e1e; color: #abb2bf;
+      font-family: monospace; font-size: 0.8rem;
+      border-radius: 8px; padding: 0.75rem; min-height: 80px;
+      white-space: pre-wrap; word-break: break-all;
+    }
+
+    footer {
+      text-align: center; padding: 2rem; color: var(--muted); font-size: 0.8rem; margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Omni-Construction Orchestrator</h1>
+  <span class="badge">OWNER INSIGHT DASHBOARD</span>
+</header>
+
+<div class="container">
+
+  <!-- KPI ROW -->
+  <div class="kpi-grid">
+    <div class="kpi-card orange">
+      <div class="label">Estimated Budget</div>
+      <div class="value">UGX 487M</div>
+      <div class="sub">Live BoQ Total (incl. VAT 18%)</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="label">Construction Duration</div>
+      <div class="value">112 days</div>
+      <div class="sub">4-Month Master Schedule</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="label">Time Saved vs. Linear</div>
+      <div class="value" id="time-saved-pct">—</div>
+      <div class="sub">Blueprint target: 50%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Active Professionals</div>
+      <div class="value">5</div>
+      <div class="sub">AAU ✓ UIE ✓ AIQS ✓</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <!-- PROJECT PHASE TIMELINE -->
+    <div class="card">
+      <div class="section-title">Project Phase Timeline</div>
+      <ul class="phase-list">
+        <li><span class="dot done"></span><span class="phase-name">Phase 1 — Professional Portal</span><span class="phase-status">Complete</span></li>
+        <li><span class="dot done"></span><span class="phase-name">Phase 2 — Geotechnical (Ground-First)</span><span class="phase-status">Complete</span></li>
+        <li><span class="dot active"></span><span class="phase-name">Phase 3 — Intent-to-BIM Design</span><span class="phase-status">In Progress</span></li>
+        <li><span class="dot active"></span><span class="phase-name">Phase 4 — Structural Validation</span><span class="phase-status">In Progress</span></li>
+        <li><span class="dot pending"></span><span class="phase-name">Phase 5 — Live BoQ Finalised</span><span class="phase-status">Pending</span></li>
+        <li><span class="dot pending"></span><span class="phase-name">Phase 6 — Site Execution (4D)</span><span class="phase-status">Pending</span></li>
+      </ul>
+    </div>
+
+    <!-- SOIL CLASSIFICATION -->
+    <div class="card">
+      <div class="section-title">Ground-First: Soil Profile</div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem;">Site: Kampala, Wakiso District</p>
+      <p><strong>Soil Type:</strong> Stiff Clay / Murram</p>
+      <span class="soil-badge low">LOW RISK</span>
+      <p style="margin-top:1rem;font-size:0.85rem;"><strong>Foundation Locked:</strong> Strip Foundation @ 0.9m depth</p>
+      <p style="font-size:0.85rem;"><strong>Cost Multiplier:</strong> 1.0× (Baseline)</p>
+      <p style="font-size:0.85rem;"><strong>Special Measures:</strong> None required</p>
+      <p style="font-size:0.75rem;margin-top:0.5rem;color:var(--muted);">UNBC2019 Ref: S4.2.1, S4.2.3</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <!-- BoQ BREAKDOWN -->
+    <div class="card">
+      <div class="section-title">Live Bill of Quantities — Category Breakdown</div>
+      <div id="boq-breakdown">
+        <!-- Populated by JS -->
+      </div>
+      <p style="font-size:0.75rem;color:var(--muted);margin-top:1rem;">
+        Rates: Kampala market (Mar 2025). Updated daily via n8n flywheel.
+      </p>
+    </div>
+
+    <!-- TIME SAVING METER -->
+    <div class="card">
+      <div class="section-title">Time Reduction vs. Traditional Process</div>
+      <p style="font-size:0.85rem;margin-bottom:1rem;">
+        Synchronous trade execution (Blueprint §5) vs. sequential linear process.
+      </p>
+      <p style="font-size:0.8rem;">Linear (sequential) duration: <strong>190 days</strong></p>
+      <p style="font-size:0.8rem;">Orchestrated (parallel) duration: <strong>112 days</strong></p>
+      <div class="meter-track" style="margin-top:1rem;">
+        <div class="meter-fill" id="time-meter" style="width:0%">—</div>
+      </div>
+      <p style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;">
+        Key drivers: synchronous MEP 1st-fix, predictive logistics, weather-adaptive scheduling.
+      </p>
+
+      <div style="margin-top:1.5rem;">
+        <div class="section-title">UNBC2019 Compliance</div>
+        <ul class="compliance-list">
+          <li><span class="ci">✅</span> Architect stamp (AAU) — Verified</li>
+          <li><span class="ci">✅</span> Engineer stamp (UIE) — Verified</li>
+          <li><span class="ci">✅</span> Foundation matches soil classification</li>
+          <li><span class="ci">⚠️</span> NEMA clearance — Pending (GFA &lt; 500m²: N/A)</li>
+          <li><span class="ci">✅</span> Road setback ≥ 4.5m — Compliant</li>
+          <li><span class="ci">✅</span> Concrete grade C25/C30 specified</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE API DEMO -->
+  <div class="card api-demo">
+    <div class="section-title">Live API Demo — Test Ground-First Soil Analysis</div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;">
+      Send a soil profile to the Geotechnical API (ensure the backend is running on localhost:8000).
+    </p>
+    <textarea id="api-payload">{
+  "site_id": "DEMO-001",
+  "soil_type": "swampy_soft_clay",
+  "bearing_capacity_kpa": 45,
+  "groundwater_depth_m": 0.8
+}</textarea>
+    <button onclick="callApi()">Run Geotechnical Analysis</button>
+    <pre id="api-result">// Result will appear here...</pre>
+  </div>
+
+</div>
+
+<footer>
+  Omni-Construction Orchestrator v1.0 &bull; Uganda National Building Code 2019 Compliance &bull;
+  n8n Automation Flywheel &bull; Ground-First Geotechnical Logic
+</footer>
+
+<script>
+  // BoQ category breakdown data (mirrors sample from backend)
+  const boqData = [
+    { label: "Concrete Works",     pct: 32, amount: "155,840,000" },
+    { label: "Reinforcement",       pct: 20, amount: "97,400,000"  },
+    { label: "Masonry Walls",       pct: 15, amount: "73,050,000"  },
+    { label: "Finishes",            pct: 14, amount: "68,180,000"  },
+    { label: "Earthworks",          pct: 8,  amount: "38,960,000"  },
+    { label: "Roofing & Timber",    pct: 7,  amount: "34,090,000"  },
+    { label: "Formwork",            pct: 4,  amount: "19,480,000"  },
+  ];
+
+  const boqWrap = document.getElementById("boq-breakdown");
+  boqData.forEach(d => {
+    boqWrap.innerHTML += `
+      <div class="boq-bar-wrap">
+        <div class="boq-bar-label">
+          <span>${d.label}</span>
+          <span>UGX ${d.amount}</span>
+        </div>
+        <div class="boq-bar-track">
+          <div class="boq-bar-fill" style="width:${d.pct}%"></div>
+        </div>
+      </div>`;
+  });
+
+  // Time saving meter animation
+  const savedPct = Math.round((1 - 112/190) * 100);
+  document.getElementById("time-saved-pct").textContent = savedPct + "%";
+  setTimeout(() => {
+    const meter = document.getElementById("time-meter");
+    meter.style.width = savedPct + "%";
+    meter.textContent = savedPct + "% saved";
+  }, 300);
+
+  // API demo call
+  async function callApi() {
+    const resultEl = document.getElementById("api-result");
+    resultEl.textContent = "Calling API...";
+    try {
+      const payload = JSON.parse(document.getElementById("api-payload").value);
+      const res = await fetch("http://localhost:8000/api/geotechnical/analyse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      resultEl.textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      resultEl.textContent = "Error: " + e.message +
+        "\n\nStart the backend: uvicorn backend.main:app --reload\nor: docker-compose up";
+    }
+  }
+</script>
+</body>
+</html>

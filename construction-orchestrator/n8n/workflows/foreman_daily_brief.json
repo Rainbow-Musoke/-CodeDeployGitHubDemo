@@ -1,0 +1,135 @@
+{
+  "name": "Foreman Daily Brief — 4D Task Push + Weather Adaptive Rescheduling",
+  "description": "Blueprint §5: Weather-adaptive scheduler. Pushes daily Foreman tasks at 06:00 EAT. Reschedules outdoor tasks on rain days.",
+  "nodes": [
+    {
+      "id": "daily-trigger",
+      "name": "06:00 EAT Daily Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [240, 300],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fetch-weather",
+      "name": "Fetch Today's Weather (OpenWeatherMap)",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [460, 300],
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "queryParameters": {
+          "parameters": [
+            { "name": "q", "value": "={{ $env.PROJECT_LOCATION }},UG" },
+            { "name": "appid", "value": "={{ $env.OPENWEATHER_API_KEY }}" },
+            { "name": "units", "value": "metric" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "check-rain",
+      "name": "Is It Raining? (> 2mm precipitation)",
+      "type": "n8n-nodes-base.if",
+      "position": [680, 300],
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.rain ? $json.rain['1h'] || 0 : 0 }}",
+              "operation": "larger",
+              "value2": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rainy-day-brief",
+      "name": "Rainy Day — Indoor Tasks Only",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [900, 200],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.ORCHESTRATOR_API_URL }}/api/schedule/daily-brief",
+        "queryParameters": {
+          "parameters": [
+            { "name": "project_id", "value": "={{ $env.PROJECT_ID }}" },
+            { "name": "date", "value": "={{ $now.format('YYYY-MM-DD') }}" },
+            { "name": "weather_filter", "value": "indoor_only" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dry-day-brief",
+      "name": "Dry Day — All Tasks Active",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [900, 400],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.ORCHESTRATOR_API_URL }}/api/schedule/daily-brief",
+        "queryParameters": {
+          "parameters": [
+            { "name": "project_id", "value": "={{ $env.PROJECT_ID }}" },
+            { "name": "date", "value": "={{ $now.format('YYYY-MM-DD') }}" },
+            { "name": "weather_filter", "value": "all" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "push-to-foreman",
+      "name": "Push Tasks to Foreman (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "position": [1120, 300],
+      "parameters": {
+        "chatId": "={{ $env.FOREMAN_TELEGRAM_CHAT_ID }}",
+        "text": "🏗 *Daily Site Brief — {{ $now.format('DD MMM YYYY') }}*\n\n{{ $json.weather_note }}\n\n*Active Tasks ({{ $json.total_active_tasks }}):*\n{{ $json.telegram_messages.join('\\n\\n') }}\n\n👷 Total crew on site: *{{ $json.total_crew_on_site }}*",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      }
+    },
+    {
+      "id": "log-daily-activity",
+      "name": "Log to BIM Data Lake — Daily Activity",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [1340, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ORCHESTRATOR_API_URL }}/api/projects/{{ $env.PROJECT_ID }}/daily-log",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "date", "value": "={{ $now.format('YYYY-MM-DD') }}" },
+            { "name": "weather", "value": "={{ $node['fetch-weather'].json.weather[0].description }}" },
+            { "name": "tasks_active", "value": "={{ $json.total_active_tasks }}" },
+            { "name": "crew_count", "value": "={{ $json.total_crew_on_site }}" }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "daily-trigger": { "main": [[ { "node": "fetch-weather", "type": "main", "index": 0 } ]] },
+    "fetch-weather": { "main": [[ { "node": "check-rain", "type": "main", "index": 0 } ]] },
+    "check-rain": {
+      "main": [
+        [ { "node": "rainy-day-brief", "type": "main", "index": 0 } ],
+        [ { "node": "dry-day-brief", "type": "main", "index": 0 } ]
+      ]
+    },
+    "rainy-day-brief": { "main": [[ { "node": "push-to-foreman", "type": "main", "index": 0 } ]] },
+    "dry-day-brief": { "main": [[ { "node": "push-to-foreman", "type": "main", "index": 0 } ]] },
+    "push-to-foreman": { "main": [[ { "node": "log-daily-activity", "type": "main", "index": 0 } ]] }
+  }
+}
