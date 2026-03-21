@@ -2,7 +2,7 @@
 FastAPI Routes — the REST API consumed by the n8n Automation Flywheel.
 All five professional node endpoints are wired here.
 """
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Header
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from datetime import date
@@ -13,6 +13,7 @@ from ..services.geotechnical import GeotechnicalService
 from ..services.quantity_surveyor import QuantitySurveyorService
 from ..services.scheduler import SchedulerService
 from ..core.compliance import UGBCComplianceEngine
+from ..core.auth import register_user, login_user, get_current_user, decode_token
 
 router = APIRouter()
 
@@ -100,6 +101,54 @@ class ProfessionalRequest(BaseModel):
 class ValidateProfessionalRequest(BaseModel):
     professional_id: str
     role: str
+
+
+class RegisterRequest(BaseModel):
+    email: str
+    password: str
+    full_name: str
+    role: str
+    registration_number: str = ""
+    registration_body: str = ""
+    phone: str = ""
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+# =========================================================================== #
+# AUTH ENDPOINTS                                                                #
+# =========================================================================== #
+
+@router.post("/auth/register", tags=["Auth"])
+async def auth_register(req: RegisterRequest) -> Dict[str, Any]:
+    """Register a new professional account. Returns a JWT token."""
+    return register_user(
+        email=req.email,
+        password=req.password,
+        full_name=req.full_name,
+        role=req.role,
+        registration_number=req.registration_number,
+        registration_body=req.registration_body,
+        phone=req.phone,
+    )
+
+
+@router.post("/auth/login", tags=["Auth"])
+async def auth_login(req: LoginRequest) -> Dict[str, Any]:
+    """Log in with email and password. Returns a JWT token."""
+    return login_user(req.email, req.password)
+
+
+@router.get("/auth/me", tags=["Auth"])
+async def auth_me(authorization: str = Header(default="")) -> Dict[str, Any]:
+    """Get the current user profile from the JWT token in the Authorization header."""
+    token = authorization.replace("Bearer ", "") if authorization.startswith("Bearer ") else authorization
+    if not token:
+        raise HTTPException(status_code=401, detail="Authorization header required.")
+    return get_current_user(token)
 
 
 # =========================================================================== #

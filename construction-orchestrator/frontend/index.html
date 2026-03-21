@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Omni-Construction Orchestrator — Owner Dashboard</title>
+  <title>Omni-Construction Orchestrator</title>
   <style>
     :root {
       --primary: #1a3c5e;
@@ -18,6 +18,120 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
 
+    /* ===== LOGIN PAGE ===== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary) 0%, #2c5f8a 50%, #1a3c5e 100%);
+    }
+    .login-box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 420px;
+      max-width: 95vw;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .login-box h1 {
+      font-size: 1.4rem;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+    .login-box .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .login-box .tab-row {
+      display: flex;
+      gap: 0;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid #e9ecef;
+    }
+    .login-box .tab {
+      flex: 1;
+      padding: 0.6rem 0;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .login-box .tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,60,94,0.1);
+    }
+    .btn-login {
+      width: 100%;
+      padding: 0.7rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-login:hover { background: #2980b9; }
+    .btn-login:disabled { background: #95a5a6; cursor: not-allowed; }
+    .error-msg {
+      color: var(--red);
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      min-height: 1.2rem;
+    }
+    .demo-hint {
+      margin-top: 1.25rem;
+      padding: 0.75rem;
+      background: #eef6ff;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: var(--primary);
+      line-height: 1.5;
+    }
+    .demo-hint strong { display: block; margin-bottom: 0.3rem; }
+    .demo-hint code {
+      background: #dde8f5;
+      padding: 0.1rem 0.3rem;
+      border-radius: 3px;
+      font-size: 0.72rem;
+    }
+    .two-col-reg { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    /* ===== DASHBOARD (reused from before) ===== */
     header {
       background: var(--primary);
       color: white;
@@ -34,8 +148,26 @@
       border-radius: 20px;
       font-size: 0.8rem;
     }
+    header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    header .user-name { font-size: 0.85rem; }
+    header .btn-logout {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.2s;
+    }
+    header .btn-logout:hover { background: rgba(255,255,255,0.25); }
 
     .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .hidden { display: none !important; }
 
     .kpi-grid {
       display: grid;
@@ -56,60 +188,39 @@
     .kpi-card .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
     .kpi-card .value { font-size: 2rem; font-weight: 700; }
     .kpi-card .sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
-
     .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary); }
-
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
     @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
-
     .card {
       background: var(--card);
       border-radius: 12px;
       padding: 1.5rem;
       box-shadow: 0 2px 8px rgba(0,0,0,0.07);
     }
-
-    /* Phase Timeline */
     .phase-list { list-style: none; }
     .phase-list li {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.6rem 0;
-      border-bottom: 1px solid #f0f0f0;
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.6rem 0; border-bottom: 1px solid #f0f0f0;
     }
     .phase-list li:last-child { border-bottom: none; }
-    .dot {
-      width: 12px; height: 12px; border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
     .dot.done { background: var(--green); }
     .dot.active { background: var(--accent); }
     .dot.pending { background: #ddd; }
     .phase-name { flex: 1; font-size: 0.9rem; }
     .phase-status { font-size: 0.75rem; color: var(--muted); }
-
-    /* Soil Classification badge */
     .soil-badge {
-      display: inline-block;
-      padding: 0.3rem 0.8rem;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-top: 0.5rem;
+      display: inline-block; padding: 0.3rem 0.8rem; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 600; margin-top: 0.5rem;
     }
     .soil-badge.critical { background: #fde8e8; color: var(--red); }
     .soil-badge.high { background: #fef3cd; color: #856404; }
     .soil-badge.medium { background: #d1ecf1; color: #0c5460; }
     .soil-badge.low { background: #d4edda; color: #155724; }
-
-    /* BoQ breakdown bar */
     .boq-bar-wrap { margin: 0.5rem 0; }
     .boq-bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 2px; }
     .boq-bar-track { background: #e9ecef; border-radius: 4px; height: 8px; }
     .boq-bar-fill { background: var(--primary); border-radius: 4px; height: 8px; transition: width 0.5s; }
-
-    /* Compliance table */
     .compliance-list { list-style: none; }
     .compliance-list li {
       display: flex; align-items: flex-start; gap: 0.6rem;
@@ -117,8 +228,6 @@
     }
     .compliance-list li:last-child { border-bottom: none; }
     .ci { font-size: 1rem; }
-
-    /* Time saving meter */
     .meter-track { background: #e9ecef; border-radius: 20px; height: 20px; position: relative; margin-top: 0.5rem; }
     .meter-fill {
       background: linear-gradient(90deg, var(--primary), var(--green));
@@ -127,16 +236,13 @@
       padding-right: 8px; font-size: 0.75rem; color: white; font-weight: 700;
       transition: width 1s ease;
     }
-
     .api-demo { margin-top: 2rem; }
     .api-demo textarea {
       width: 100%; height: 120px; font-family: monospace; font-size: 0.8rem;
-      border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem;
-      resize: vertical;
+      border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem; resize: vertical;
     }
     .api-demo button {
-      margin-top: 0.5rem;
-      background: var(--primary); color: white;
+      margin-top: 0.5rem; background: var(--primary); color: white;
       border: none; border-radius: 8px; padding: 0.5rem 1.25rem;
       cursor: pointer; font-size: 0.9rem;
     }
@@ -147,19 +253,127 @@
       border-radius: 8px; padding: 0.75rem; min-height: 80px;
       white-space: pre-wrap; word-break: break-all;
     }
-
     footer {
       text-align: center; padding: 2rem; color: var(--muted); font-size: 0.8rem; margin-top: 2rem;
+    }
+    .welcome-bar {
+      background: #eef6ff;
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .welcome-bar .role-badge {
+      background: var(--primary);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
     }
   </style>
 </head>
 <body>
+
+<!-- ===================================================================== -->
+<!-- LOGIN / REGISTER PAGE                                                   -->
+<!-- ===================================================================== -->
+<div id="login-page" class="login-wrapper">
+  <div class="login-box">
+    <h1>Omni-Construction Orchestrator</h1>
+    <p class="subtitle">Professional-First AI Construction Management</p>
+
+    <div class="tab-row">
+      <div class="tab active" id="tab-login" onclick="switchTab('login')">Sign In</div>
+      <div class="tab" id="tab-register" onclick="switchTab('register')">Register</div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="architect@demo.ug" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter password" required />
+      </div>
+      <button type="submit" class="btn-login" id="btn-login-submit">Sign In</button>
+      <div class="error-msg" id="login-error"></div>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="e.g. Alice Nakato" required />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Min 6 characters" minlength="6" required />
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="reg-role" required>
+          <option value="architect">Architect</option>
+          <option value="structural_engineer">Structural Engineer</option>
+          <option value="civil_engineer">Civil Engineer</option>
+          <option value="quantity_surveyor">Quantity Surveyor</option>
+          <option value="foreman">Foreman</option>
+          <option value="owner">Owner / Contractor</option>
+        </select>
+      </div>
+      <div class="two-col-reg">
+        <div class="form-group">
+          <label>Registration #</label>
+          <input type="text" id="reg-number" placeholder="e.g. AAU/2022/0187" />
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="reg-phone" placeholder="+256-700-..." />
+        </div>
+      </div>
+      <button type="submit" class="btn-login" id="btn-reg-submit">Create Account</button>
+      <div class="error-msg" id="register-error"></div>
+    </form>
+
+    <div class="demo-hint">
+      <strong>Demo Accounts (pre-seeded)</strong>
+      <code>architect@demo.ug</code> / <code>demo1234</code><br/>
+      <code>engineer@demo.ug</code> / <code>demo1234</code><br/>
+      <code>qs@demo.ug</code> / <code>demo1234</code><br/>
+      <code>foreman@demo.ug</code> / <code>demo1234</code><br/>
+      <code>owner@demo.ug</code> / <code>demo1234</code>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- DASHBOARD (hidden until logged in)                                      -->
+<!-- ===================================================================== -->
+<div id="dashboard-page" class="hidden">
 <header>
   <h1>Omni-Construction Orchestrator</h1>
-  <span class="badge">OWNER INSIGHT DASHBOARD</span>
+  <div class="user-info">
+    <span class="badge" id="header-role">—</span>
+    <span class="user-name" id="header-name">—</span>
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
 </header>
 
 <div class="container">
+
+  <!-- Welcome bar -->
+  <div class="welcome-bar">
+    <span id="welcome-text">Welcome back</span>
+    <span class="role-badge" id="welcome-role">—</span>
+  </div>
 
   <!-- KPI ROW -->
   <div class="kpi-grid">
@@ -175,28 +389,27 @@
     </div>
     <div class="kpi-card green">
       <div class="label">Time Saved vs. Linear</div>
-      <div class="value" id="time-saved-pct">—</div>
+      <div class="value" id="time-saved-pct">&mdash;</div>
       <div class="sub">Blueprint target: 50%</div>
     </div>
     <div class="kpi-card">
       <div class="label">Active Professionals</div>
       <div class="value">5</div>
-      <div class="sub">AAU ✓ UIE ✓ AIQS ✓</div>
+      <div class="sub">AAU &check; UIE &check; AIQS &check;</div>
     </div>
   </div>
 
   <div class="two-col">
-
     <!-- PROJECT PHASE TIMELINE -->
     <div class="card">
       <div class="section-title">Project Phase Timeline</div>
       <ul class="phase-list">
-        <li><span class="dot done"></span><span class="phase-name">Phase 1 — Professional Portal</span><span class="phase-status">Complete</span></li>
-        <li><span class="dot done"></span><span class="phase-name">Phase 2 — Geotechnical (Ground-First)</span><span class="phase-status">Complete</span></li>
-        <li><span class="dot active"></span><span class="phase-name">Phase 3 — Intent-to-BIM Design</span><span class="phase-status">In Progress</span></li>
-        <li><span class="dot active"></span><span class="phase-name">Phase 4 — Structural Validation</span><span class="phase-status">In Progress</span></li>
-        <li><span class="dot pending"></span><span class="phase-name">Phase 5 — Live BoQ Finalised</span><span class="phase-status">Pending</span></li>
-        <li><span class="dot pending"></span><span class="phase-name">Phase 6 — Site Execution (4D)</span><span class="phase-status">Pending</span></li>
+        <li><span class="dot done"></span><span class="phase-name">Phase 1 &mdash; Professional Portal</span><span class="phase-status">Complete</span></li>
+        <li><span class="dot done"></span><span class="phase-name">Phase 2 &mdash; Geotechnical (Ground-First)</span><span class="phase-status">Complete</span></li>
+        <li><span class="dot active"></span><span class="phase-name">Phase 3 &mdash; Intent-to-BIM Design</span><span class="phase-status">In Progress</span></li>
+        <li><span class="dot active"></span><span class="phase-name">Phase 4 &mdash; Structural Validation</span><span class="phase-status">In Progress</span></li>
+        <li><span class="dot pending"></span><span class="phase-name">Phase 5 &mdash; Live BoQ Finalised</span><span class="phase-status">Pending</span></li>
+        <li><span class="dot pending"></span><span class="phase-name">Phase 6 &mdash; Site Execution (4D)</span><span class="phase-status">Pending</span></li>
       </ul>
     </div>
 
@@ -207,49 +420,45 @@
       <p><strong>Soil Type:</strong> Stiff Clay / Murram</p>
       <span class="soil-badge low">LOW RISK</span>
       <p style="margin-top:1rem;font-size:0.85rem;"><strong>Foundation Locked:</strong> Strip Foundation @ 0.9m depth</p>
-      <p style="font-size:0.85rem;"><strong>Cost Multiplier:</strong> 1.0× (Baseline)</p>
+      <p style="font-size:0.85rem;"><strong>Cost Multiplier:</strong> 1.0&times; (Baseline)</p>
       <p style="font-size:0.85rem;"><strong>Special Measures:</strong> None required</p>
       <p style="font-size:0.75rem;margin-top:0.5rem;color:var(--muted);">UNBC2019 Ref: S4.2.1, S4.2.3</p>
     </div>
   </div>
 
   <div class="two-col">
-
     <!-- BoQ BREAKDOWN -->
     <div class="card">
-      <div class="section-title">Live Bill of Quantities — Category Breakdown</div>
-      <div id="boq-breakdown">
-        <!-- Populated by JS -->
-      </div>
+      <div class="section-title">Live Bill of Quantities &mdash; Category Breakdown</div>
+      <div id="boq-breakdown"></div>
       <p style="font-size:0.75rem;color:var(--muted);margin-top:1rem;">
-        Rates: Kampala market (Mar 2025). Updated daily via n8n flywheel.
+        Rates: Kampala market (2025). Updated daily via n8n flywheel.
       </p>
     </div>
 
-    <!-- TIME SAVING METER -->
+    <!-- TIME SAVING + COMPLIANCE -->
     <div class="card">
       <div class="section-title">Time Reduction vs. Traditional Process</div>
       <p style="font-size:0.85rem;margin-bottom:1rem;">
-        Synchronous trade execution (Blueprint §5) vs. sequential linear process.
+        Synchronous trade execution (Blueprint &sect;5) vs. sequential linear process.
       </p>
       <p style="font-size:0.8rem;">Linear (sequential) duration: <strong>190 days</strong></p>
       <p style="font-size:0.8rem;">Orchestrated (parallel) duration: <strong>112 days</strong></p>
       <div class="meter-track" style="margin-top:1rem;">
-        <div class="meter-fill" id="time-meter" style="width:0%">—</div>
+        <div class="meter-fill" id="time-meter" style="width:0%">&mdash;</div>
       </div>
       <p style="font-size:0.75rem;color:var(--muted);margin-top:0.5rem;">
         Key drivers: synchronous MEP 1st-fix, predictive logistics, weather-adaptive scheduling.
       </p>
-
       <div style="margin-top:1.5rem;">
         <div class="section-title">UNBC2019 Compliance</div>
         <ul class="compliance-list">
-          <li><span class="ci">✅</span> Architect stamp (AAU) — Verified</li>
-          <li><span class="ci">✅</span> Engineer stamp (UIE) — Verified</li>
-          <li><span class="ci">✅</span> Foundation matches soil classification</li>
-          <li><span class="ci">⚠️</span> NEMA clearance — Pending (GFA &lt; 500m²: N/A)</li>
-          <li><span class="ci">✅</span> Road setback ≥ 4.5m — Compliant</li>
-          <li><span class="ci">✅</span> Concrete grade C25/C30 specified</li>
+          <li><span class="ci">&#x2705;</span> Architect stamp (AAU) &mdash; Verified</li>
+          <li><span class="ci">&#x2705;</span> Engineer stamp (UIE) &mdash; Verified</li>
+          <li><span class="ci">&#x2705;</span> Foundation matches soil classification</li>
+          <li><span class="ci">&#x26A0;&#xFE0F;</span> NEMA clearance &mdash; Pending (GFA &lt; 500m&sup2;: N/A)</li>
+          <li><span class="ci">&#x2705;</span> Road setback &ge; 4.5m &mdash; Compliant</li>
+          <li><span class="ci">&#x2705;</span> Concrete grade C25/C30 specified</li>
         </ul>
       </div>
     </div>
@@ -257,9 +466,9 @@
 
   <!-- LIVE API DEMO -->
   <div class="card api-demo">
-    <div class="section-title">Live API Demo — Test Ground-First Soil Analysis</div>
+    <div class="section-title">Live API Demo &mdash; Test Ground-First Soil Analysis</div>
     <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;">
-      Send a soil profile to the Geotechnical API (ensure the backend is running on localhost:8000).
+      Send a soil profile to the Geotechnical API. Your auth token is included automatically.
     </p>
     <textarea id="api-payload">{
   "site_id": "DEMO-001",
@@ -270,67 +479,235 @@
     <button onclick="callApi()">Run Geotechnical Analysis</button>
     <pre id="api-result">// Result will appear here...</pre>
   </div>
-
 </div>
 
 <footer>
   Omni-Construction Orchestrator v1.0 &bull; Uganda National Building Code 2019 Compliance &bull;
   n8n Automation Flywheel &bull; Ground-First Geotechnical Logic
 </footer>
+</div>
 
+<!-- ===================================================================== -->
+<!-- JAVASCRIPT                                                              -->
+<!-- ===================================================================== -->
 <script>
-  // BoQ category breakdown data (mirrors sample from backend)
-  const boqData = [
-    { label: "Concrete Works",     pct: 32, amount: "155,840,000" },
-    { label: "Reinforcement",       pct: 20, amount: "97,400,000"  },
-    { label: "Masonry Walls",       pct: 15, amount: "73,050,000"  },
-    { label: "Finishes",            pct: 14, amount: "68,180,000"  },
-    { label: "Earthworks",          pct: 8,  amount: "38,960,000"  },
-    { label: "Roofing & Timber",    pct: 7,  amount: "34,090,000"  },
-    { label: "Formwork",            pct: 4,  amount: "19,480,000"  },
-  ];
+  const API_BASE = window.location.origin + "/api";
+  let authToken = localStorage.getItem("oco_token") || "";
+  let currentUser = null;
 
-  const boqWrap = document.getElementById("boq-breakdown");
-  boqData.forEach(d => {
-    boqWrap.innerHTML += `
-      <div class="boq-bar-wrap">
-        <div class="boq-bar-label">
-          <span>${d.label}</span>
-          <span>UGX ${d.amount}</span>
-        </div>
-        <div class="boq-bar-track">
-          <div class="boq-bar-fill" style="width:${d.pct}%"></div>
-        </div>
-      </div>`;
-  });
+  // ------------------------------------------------------------------
+  // Tab switching
+  // ------------------------------------------------------------------
+  function switchTab(tab) {
+    document.getElementById("tab-login").classList.toggle("active", tab === "login");
+    document.getElementById("tab-register").classList.toggle("active", tab === "register");
+    document.getElementById("login-form").classList.toggle("hidden", tab !== "login");
+    document.getElementById("register-form").classList.toggle("hidden", tab !== "register");
+    document.getElementById("login-error").textContent = "";
+    document.getElementById("register-error").textContent = "";
+  }
 
-  // Time saving meter animation
-  const savedPct = Math.round((1 - 112/190) * 100);
-  document.getElementById("time-saved-pct").textContent = savedPct + "%";
-  setTimeout(() => {
-    const meter = document.getElementById("time-meter");
-    meter.style.width = savedPct + "%";
-    meter.textContent = savedPct + "% saved";
-  }, 300);
+  // ------------------------------------------------------------------
+  // Login
+  // ------------------------------------------------------------------
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+    const errEl = document.getElementById("login-error");
+    const btn = document.getElementById("btn-login-submit");
 
-  // API demo call
+    errEl.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "Signing in...";
+
+    try {
+      const res = await fetch(API_BASE + "/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.detail || "Login failed.";
+        return;
+      }
+      authToken = data.token;
+      currentUser = data;
+      localStorage.setItem("oco_token", authToken);
+      showDashboard();
+    } catch (err) {
+      errEl.textContent = "Cannot reach server. Start the backend: uvicorn backend.main:app --reload";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Sign In";
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Register
+  // ------------------------------------------------------------------
+  async function handleRegister(e) {
+    e.preventDefault();
+    const errEl = document.getElementById("register-error");
+    const btn = document.getElementById("btn-reg-submit");
+    errEl.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "Creating account...";
+
+    const body = {
+      email: document.getElementById("reg-email").value.trim(),
+      password: document.getElementById("reg-password").value,
+      full_name: document.getElementById("reg-name").value.trim(),
+      role: document.getElementById("reg-role").value,
+      registration_number: document.getElementById("reg-number").value.trim(),
+      phone: document.getElementById("reg-phone").value.trim(),
+    };
+
+    try {
+      const res = await fetch(API_BASE + "/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.detail || "Registration failed.";
+        return;
+      }
+      authToken = data.token;
+      currentUser = data;
+      localStorage.setItem("oco_token", authToken);
+      showDashboard();
+    } catch (err) {
+      errEl.textContent = "Cannot reach server. Start the backend first.";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Create Account";
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Session check on page load
+  // ------------------------------------------------------------------
+  async function checkSession() {
+    if (!authToken) return;
+    try {
+      const res = await fetch(API_BASE + "/auth/me", {
+        headers: { "Authorization": "Bearer " + authToken },
+      });
+      if (res.ok) {
+        currentUser = await res.json();
+        showDashboard();
+      } else {
+        localStorage.removeItem("oco_token");
+        authToken = "";
+      }
+    } catch {
+      // Server not running — stay on login page
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Show dashboard
+  // ------------------------------------------------------------------
+  function showDashboard() {
+    document.getElementById("login-page").classList.add("hidden");
+    document.getElementById("dashboard-page").classList.remove("hidden");
+
+    const roleLabels = {
+      architect: "Architect",
+      structural_engineer: "Structural Engineer",
+      civil_engineer: "Civil Engineer",
+      quantity_surveyor: "Quantity Surveyor",
+      foreman: "Foreman",
+      owner: "Owner / Contractor",
+      contractor: "Contractor",
+    };
+    const roleName = roleLabels[currentUser.role] || currentUser.role;
+
+    document.getElementById("header-name").textContent = currentUser.full_name;
+    document.getElementById("header-role").textContent = roleName;
+    document.getElementById("welcome-text").textContent = "Welcome back, " + currentUser.full_name.split(" ")[0];
+    document.getElementById("welcome-role").textContent = roleName;
+
+    initDashboardCharts();
+  }
+
+  // ------------------------------------------------------------------
+  // Logout
+  // ------------------------------------------------------------------
+  function logout() {
+    authToken = "";
+    currentUser = null;
+    localStorage.removeItem("oco_token");
+    document.getElementById("dashboard-page").classList.add("hidden");
+    document.getElementById("login-page").classList.remove("hidden");
+    document.getElementById("login-email").value = "";
+    document.getElementById("login-password").value = "";
+  }
+
+  // ------------------------------------------------------------------
+  // Dashboard charts (runs once after login)
+  // ------------------------------------------------------------------
+  function initDashboardCharts() {
+    // BoQ bars
+    const boqData = [
+      { label: "Concrete Works",    pct: 32, amount: "155,840,000" },
+      { label: "Reinforcement",     pct: 20, amount: "97,400,000"  },
+      { label: "Masonry Walls",     pct: 15, amount: "73,050,000"  },
+      { label: "Finishes",          pct: 14, amount: "68,180,000"  },
+      { label: "Earthworks",        pct: 8,  amount: "38,960,000"  },
+      { label: "Roofing & Timber",  pct: 7,  amount: "34,090,000"  },
+      { label: "Formwork",          pct: 4,  amount: "19,480,000"  },
+    ];
+    const boqWrap = document.getElementById("boq-breakdown");
+    boqWrap.innerHTML = "";
+    boqData.forEach(d => {
+      boqWrap.innerHTML += `
+        <div class="boq-bar-wrap">
+          <div class="boq-bar-label"><span>${d.label}</span><span>UGX ${d.amount}</span></div>
+          <div class="boq-bar-track"><div class="boq-bar-fill" style="width:${d.pct}%"></div></div>
+        </div>`;
+    });
+
+    // Time-saving meter
+    const savedPct = Math.round((1 - 112/190) * 100);
+    document.getElementById("time-saved-pct").textContent = savedPct + "%";
+    setTimeout(() => {
+      const meter = document.getElementById("time-meter");
+      meter.style.width = savedPct + "%";
+      meter.textContent = savedPct + "% saved";
+    }, 300);
+  }
+
+  // ------------------------------------------------------------------
+  // API demo call (with auth token)
+  // ------------------------------------------------------------------
   async function callApi() {
     const resultEl = document.getElementById("api-result");
     resultEl.textContent = "Calling API...";
     try {
       const payload = JSON.parse(document.getElementById("api-payload").value);
-      const res = await fetch("http://localhost:8000/api/geotechnical/analyse", {
+      const res = await fetch(API_BASE + "/geotechnical/analyse", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + authToken,
+        },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
       resultEl.textContent = JSON.stringify(data, null, 2);
     } catch (e) {
-      resultEl.textContent = "Error: " + e.message +
-        "\n\nStart the backend: uvicorn backend.main:app --reload\nor: docker-compose up";
+      resultEl.textContent = "Error: " + e.message;
     }
   }
+
+  // ------------------------------------------------------------------
+  // Init: check for existing session
+  // ------------------------------------------------------------------
+  checkSession();
 </script>
 </body>
 </html>

@@ -5,9 +5,12 @@ Blueprint §4: BIM Data Lake API — the central nervous system of the system.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 import os
+from pathlib import Path
 
 from .api.routes import router
+from .core.auth import seed_demo_users
 
 app = FastAPI(
     title="Omni-Construction Orchestrator API",
@@ -36,6 +39,16 @@ app.add_middleware(
 )
 
 app.include_router(router, prefix="/api")
+
+# Serve frontend static files
+_frontend_dir = Path(__file__).parent.parent / "frontend"
+if _frontend_dir.exists():
+    app.mount("/app", StaticFiles(directory=str(_frontend_dir), html=True), name="frontend")
+
+
+@app.on_event("startup")
+async def startup_event():
+    seed_demo_users()
 
 
 @app.get("/", tags=["Health"])

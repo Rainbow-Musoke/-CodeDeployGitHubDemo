@@ -4,6 +4,8 @@ pydantic==2.10.3
 python-multipart==0.0.19
 httpx==0.28.0
 python-dotenv==1.0.1
+# Auth uses stdlib-only HMAC-SHA256 JWT + salted SHA-256 password hashing
+# No external auth dependencies required
 # Optional: database support (uncomment for production)
 # sqlalchemy==2.0.36
 # asyncpg==0.30.0
